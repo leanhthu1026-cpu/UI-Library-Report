@@ -195,11 +195,8 @@ struct WaitingPage: View {
             } else if requests.isEmpty {
                 NobodyMatches()
             } else {
-                Text(t("Staff answer these in Requests.", "Nhân viên trả lời ở mục Yêu cầu."))
-                    .font(LibraryFont.bold())
-                    .foregroundStyle(Palette.ink)
                 ForEach(Array(requests.enumerated()), id: \.element.id) { order, request in
-                    RequestCard(request: request) { EmptyView() }.rises(order + 2)
+                    RequestToAnswer(request: request).rises(order + 2)
                 }
             }
         }

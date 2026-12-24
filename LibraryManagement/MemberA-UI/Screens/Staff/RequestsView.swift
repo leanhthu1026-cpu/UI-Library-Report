@@ -16,14 +16,7 @@ struct RequestsView: View {
                 PaymentCard(payment: payment).rises(2)
             }
             ForEach(Array(requests.enumerated()), id: \.element.id) { order, request in
-                RequestCard(request: request) {
-                    HStack(spacing: 12) {
-                        CrayonButton(t("Approve", "Duyệt"), .approve, isSmall: true) { approve(request) }
-                        CrayonButton(t("Reject", "Từ chối"), .reject, isSmall: true) { router.show(.reject(request)) }
-                    }
-                }
-                .departs(request.id)
-                .rises(order + 2)
+                RequestToAnswer(request: request).rises(order + 2)
             }
             if store.newRequests.isEmpty && store.paymentsToConfirm.isEmpty {
                 EmptyPage(drawing: "d-sun", title: t("No requests waiting", "Không có yêu cầu nào"),
@@ -33,12 +26,32 @@ struct RequestsView: View {
             }
         }
     }
+}
 
-    private func approve(_ request: LibraryRequest) {
+/// Yêu cầu kèm nút Duyệt và Từ chối. Staff và Admin dùng chung.
+struct RequestToAnswer: View {
+    let request: LibraryRequest
+    @Environment(LibraryStore.self) private var store
+    @Environment(Router.self) private var router
+
+    var body: some View {
+        RequestCard(request: request) {
+            HStack(spacing: 12) {
+                CrayonButton(t("Approve", "Duyệt"), .approve, isSmall: true) { approve() }
+                CrayonButton(t("Reject", "Từ chối"), .reject, isSmall: true) { router.show(.reject(request)) }
+            }
+        }
+        .departs(request.id)
+    }
+
+    private func approve() {
         let name = store.person(request.personID).name
+        let isAdmin = store.me?.role == .admin
         router.depart(request.id, stamp: "d-check") {
             store.approve(request)
-            router.say(t("\(name) moved to Hand over", "\(name) đã sang Giao sách"))
+            router.say(isAdmin
+                ? t("Approved. Staff will hand over to \(name)", "Đã duyệt. Nhân viên sẽ giao sách cho \(name)")
+                : t("\(name) moved to Hand over", "\(name) đã sang Giao sách"))
         }
     }
 }
